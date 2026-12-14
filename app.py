@@ -73,7 +73,7 @@ def get_db_conn():
 @st.cache_data(ttl=3600)
 def load_data():
     empty_cols = [
-        "video_id", "title", "channel", "category", "region", "views",
+        "video_id", "title", "channel", "category_name", "region", "views",
         "likes", "comments", "duration_sec", "published_at", "upload_hour",
         "upload_day", "date", "is_viral", "engagement_rate", "like_rate",
         "comment_rate",
@@ -474,7 +474,10 @@ if page == "🏠 Home":
 
     st.markdown(f"*Last updated: {datetime.now().strftime('%d %b %Y, %I:%M %p')}*")
     st.markdown("---")
-    st.success(f"✅ Live data from MySQL — {len(df_full):,} videos across {df_full['category_name'].nunique()} categories and {df_full['region'].nunique()} regions")
+    if not df_full.empty and "category_name" in df_full.columns and "region" in df_full.columns:
+        st.success(f"✅ Live data from MySQL — {len(df_full):,} videos across {df_full['category_name'].nunique()} categories and {df_full['region'].nunique()} regions")
+    else:
+        st.info("ℹ️ Running in Offline ML Mode — Virality Predictor and BYOK YouTube & Competitor Analyzers are ready.")
 
     st.markdown("### What Creator AI does for you")
     c1, c2, c3 = st.columns(3)
